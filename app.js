@@ -157,6 +157,45 @@ async function loadDashboard() {
   console.log("=== LOAD DASHBOARD SUCCESS ===");
 }
 
+
+// =========================================
+// ALL-TIME FINANCIAL SUMMARY
+// =========================================
+
+function displayAllTimeSummary(transactions) {
+  const incomeElement = getElement("all-time-income");
+  const expenseElement = getElement("all-time-expense");
+
+  if (!incomeElement || !expenseElement) {
+    console.warn("All-time summary HTML elements not found.");
+    return;
+  }
+
+  let totalIncome = 0;
+  let totalExpense = 0;
+
+  (Array.isArray(transactions) ? transactions : []).forEach(
+    (transaction) => {
+      const amount = Number(transaction.amount) || 0;
+
+      if (transaction.type === "INCOME") {
+        totalIncome += amount;
+      } else if (transaction.type === "EXPENSE") {
+        totalExpense += amount;
+      }
+    },
+  );
+
+  incomeElement.textContent = formatCurrency(totalIncome);
+  expenseElement.textContent = formatCurrency(totalExpense);
+
+  console.log("All-time summary:", {
+    totalIncome,
+    totalExpense,
+  });
+}
+
+
 function displayDashboard(data) {
   const summary = data.summary || {};
   const accounts = Array.isArray(data.accounts) ? data.accounts : [];
@@ -173,6 +212,10 @@ function displayDashboard(data) {
   safeRender("recent transactions", () => {
     displayTransactions(transactions);
   });
+
+   safeRender("all-time summary", () => {
+  displayAllTimeSummary(transactions);
+});
 
   safeRender("budget overview", () => {
     if (typeof window.displayBudgetOverview === "function") {
