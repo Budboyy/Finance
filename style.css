@@ -441,10 +441,26 @@ input[type="month"] {
    TRANSACTION HISTORY LIST
 ========================================= */
 
+
 #transaction-history {
   display: flex;
   flex-direction: column;
+
+  /* Internal scrolling */
+  max-height: 430px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+
+  /* Inner card appearance */
+  padding: 0 14px;
+  border: 1px solid #e5eaf1;
+  border-radius: 10px;
+  background: #fbfcfe;
+
+  /* Keep scrollbar space stable */
+  scrollbar-gutter: stable;
 }
+
 
 .transaction-history-item {
   display: grid;
@@ -1468,5 +1484,27 @@ input[type="month"] {
 
   .category-breakdown-legend {
     width: 100%;
+  }
+}
+
+
+/* =========================================
+   ALL-TIME SUMMARY
+========================================= */
+
+.all-time-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 13px;
+}
+
+@media (max-width: 600px) {
+  #transaction-history {
+    max-height: 360px;
+    padding: 0 10px;
+  }
+
+  .all-time-summary-grid {
+    gap: 9px;
   }
 }
