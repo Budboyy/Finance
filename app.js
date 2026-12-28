@@ -1537,18 +1537,21 @@ function getCategoryName(categoryId) {
 function formatTransactionDate(dateString) {
   if (!dateString) return "Date not set";
 
-  const date = new Date(dateString);
+  const datePart = String(dateString).slice(0, 10);
+  const match = datePart.match(/^(\d{4})-(\d{2})-(\d{2})$/);
 
-  if (Number.isNaN(date.getTime())) {
-    return String(dateString);
-  }
+  if (!match) return datePart;
 
-  return date.toLocaleString("id-ID", {
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  const day = Number(match[3]);
+
+  const date = new Date(year, month - 1, day);
+
+  return date.toLocaleDateString("id-ID", {
     day: "2-digit",
     month: "short",
     year: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
   });
 }
 
@@ -1621,8 +1624,26 @@ function buildTransactionHistory(transactions) {
     processedTransfers.add(referenceId);
   });
 
+     // SORT BY TRANSACTION DATE — NEWEST FIRST
+  const originalOrder = new Map(
+    result.map((item, index) => [item, index])
+  );
+
+  result.sort((a, b) => {
+    const dateA = String(a.date || "").slice(0, 10);
+    const dateB = String(b.date || "").slice(0, 10);
+
+    const dateOrder = dateB.localeCompare(dateA);
+
+    if (dateOrder !== 0) return dateOrder;
+
+    // Same date: newest appended transaction first.
+    return originalOrder.get(b) - originalOrder.get(a);
+  });
+
   return result;
 }
+
 
 function displayTransactionHistory() {
   if (!dashboardState) return;
