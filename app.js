@@ -1712,7 +1712,12 @@ function displayTransactionHistory() {
   }
 
   // SORT NEWEST FIRST
-  transactions.sort((a, b) => new Date(b.date) - new Date(a.date));
+transactions.sort((a, b) => {
+  const dateA = String(a.date || "");
+  const dateB = String(b.date || "");
+
+  return dateB.localeCompare(dateA);
+});
 
   container.innerHTML = "";
 
